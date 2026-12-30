@@ -1,0 +1,80 @@
+name: Deploy to GitHub Pages
+
+# Builds the site and publishes it to GitHub Pages on every push to main.
+#
+# One-time setup in the repository (see docs/DEPLOYMENT.md):
+#   Settings > Pages > Build and deployment > Source: "GitHub Actions"
+#   Settings > Secrets and variables > Actions > Variables:
+#     VITE_APPS_SCRIPT_URL      the Apps Script web app URL (ends in /exec)
+#     VITE_TURNSTILE_SITE_KEY   the Cloudflare Turnstile SITE key
+#
+# Both are stored as *variables*, not secrets, on purpose: they are public
+# values that end up in the JavaScript every visitor downloads. The Turnstile
+# SECRET key must never be added to this repository or to GitHub at all.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let a running deployment finish; queue at most one newer run behind it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test the lead endpoint logic
+        run: npm run test:backend
+
+      - name: Warn if sign-up is not configured
+        if: ${{ vars.VITE_APPS_SCRIPT_URL == '' || vars.VITE_TURNSTILE_SITE_KEY == '' }}
+        run: |
+          echo "::warning title=Sign-up not configured::VITE_APPS_SCRIPT_URL and/or VITE_TURNSTILE_SITE_KEY are not set as repository variables. The site will deploy, but the onboarding form will show 'Sign-up isn't switched on yet' and nobody will be able to get in."
+
+      - name: Type-check and build
+        run: npm run build
+        env:
+          # "/<repository-name>/" for a project site, "/" for a custom domain.
+          VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          VITE_APPS_SCRIPT_URL: ${{ vars.VITE_APPS_SCRIPT_URL }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

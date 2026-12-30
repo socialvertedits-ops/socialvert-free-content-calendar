@@ -1,0 +1,159 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* SocialVert purple */
+  --color-brand-50: #f6f3ff;
+  --color-brand-100: #eee8ff;
+  --color-brand-200: #ddd2ff;
+  --color-brand-300: #c3aeff;
+  --color-brand-400: #a27ffb;
+  --color-brand-500: #8554f5;
+  --color-brand-600: #6f3ae8;
+  --color-brand-700: #5e2bcb;
+  --color-brand-800: #4d25a5;
+  --color-brand-900: #3f2183;
+  --color-brand-950: #261255;
+
+  /* Neutrals with a faint violet cast so greys sit well next to the purple */
+  --color-ink-50: #faf9fc;
+  --color-ink-100: #f3f1f7;
+  --color-ink-200: #e7e4ee;
+  --color-ink-300: #d2cedd;
+  --color-ink-400: #a29db3;
+  --color-ink-500: #736e86;
+  --color-ink-600: #555068;
+  --color-ink-700: #3e3a4f;
+  --color-ink-800: #282536;
+  --color-ink-900: #181624;
+
+  --shadow-card: 0 1px 2px rgb(24 16 48 / 0.04), 0 10px 28px -16px rgb(24 16 48 / 0.14);
+  --shadow-pop: 0 2px 6px rgb(24 16 48 / 0.06), 0 24px 56px -20px rgb(24 16 48 / 0.28);
+  --shadow-brand: 0 1px 2px rgb(94 43 203 / 0.25), 0 10px 22px -12px rgb(94 43 203 / 0.55);
+
+  --animate-fade-in: fade-in 0.18s ease-out both;
+  --animate-pop-in: pop-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  --animate-sheet-in: sheet-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-ink-50 font-sans text-ink-800 antialiased;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight text-ink-900;
+  }
+
+  button,
+  [role='button'],
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  /* iOS zooms the page when a focused control has text smaller than 16px. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  @media (min-width: 768px) {
+    input,
+    select,
+    textarea {
+      font-size: 14px;
+    }
+  }
+
+  ::selection {
+    background: var(--color-brand-200);
+  }
+}
+
+@layer components {
+  .field-control {
+    @apply block w-full rounded-xl border border-ink-200 bg-white px-3.5 py-2.5 text-ink-900 shadow-[0_1px_1px_rgb(24_16_48/0.03)] transition placeholder:text-ink-400 hover:border-ink-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none;
+  }
+
+  .field-control[aria-invalid='true'] {
+    @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/15;
+  }
+
+  .card {
+    @apply rounded-2xl border border-ink-200/70 bg-white shadow-card;
+  }
+
+  /* Draggable calendar items: stop long-press menus and text selection. */
+  .draggable-item {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+}
+
+body.is-dragging,
+body.is-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
