@@ -124,8 +124,6 @@ export function Settings() {
   const counts = [
     { label: 'Calendar entries', value: workspace.entries.length },
     { label: 'Ideas', value: workspace.ideas.length },
-    { label: 'Pillars', value: workspace.pillars.length },
-    { label: 'Campaigns', value: workspace.campaigns.length },
   ];
 
   return (
@@ -325,7 +323,7 @@ export function Settings() {
         message={
           <>
             Your profile, {workspace.entries.length} calendar{' '}
-            {workspace.entries.length === 1 ? 'entry' : 'entries'}, ideas, pillars and campaigns will be
+            {workspace.entries.length === 1 ? 'entry' : 'entries'} and ideas will be
             permanently removed from this device. This can't be undone. The sign-up details you sent to
             SocialVert are not affected.
           </>

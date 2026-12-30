@@ -4,7 +4,7 @@
  * It posts the onboarding (lead) details to the Google Apps Script endpoint,
  * or to a plain webhook when VITE_LEAD_WEBHOOK_URL is set.
  * The payload type below is the complete list of what is sent. Calendar
- * entries, ideas, pillars, campaigns, preferences and the workspace id are
+ * entries, ideas, preferences and the workspace id are
  * not part of it and are never transmitted.
  */
 import { PLATFORMS } from '../constants';

@@ -2,7 +2,7 @@
 
 A free social media content calendar from SocialVert. Anyone can open it, tell us who they are, and start planning posts. There is no account, no password and no paid backend.
 
-- **The calendar lives in the visitor's browser.** Entries, ideas, pillars and campaigns are saved in `localStorage` and are never sent anywhere.
+- **The calendar lives in the visitor's browser.** Entries and ideas are saved in `localStorage` and are never sent anywhere.
 - **Only the sign-up details reach SocialVert.** Name, email, brand, platform and handle go to a Google Sheet through a Google Apps Script endpoint, once, with consent.
 - **It costs nothing to run.** Static files on GitHub Pages, a Google Sheet, Apps Script and the free tier of Cloudflare Turnstile.
 
@@ -17,7 +17,7 @@ A free social media content calendar from SocialVert. Anyone can open it, tell u
 │ localStorage                       │   platform, handle,            Turnstile with the
 │  ├─ profile + workspace id         │   consent, Turnstile token     secret, rate-limits,
 │  ├─ calendar entries               │                                de-duplicates)
-│  ├─ ideas, pillars, campaigns      │                                       │
+│  ├─ ideas                          │                                       │
 │  └─ preferences                    │                                       ▼
 │      (never leaves the device)     │                              Cloudflare siteverify
 └────────────────────────────────────┘
@@ -30,10 +30,8 @@ A free social media content calendar from SocialVert. Anyone can open it, tell u
 | Onboarding | "Let's Build Your Content Calendar." form, validation, consent, Turnstile, retry without losing input |
 | Dashboard | Welcome with name and brand, platform labels, total / upcoming / published / in-progress counts, weekly overview, up next |
 | Calendar | Month, week and list views, previous / next / today, add, edit, delete, duplicate, drag-and-drop rescheduling (mouse and touch), platform filter, status filter, search |
-| Content item | Title, platform, format, date, time, caption, hashtags, creative notes, reference links, status, optional pillar and campaign |
+| Content item | Title, platform, format, date, time, caption, hashtags, creative notes, reference links, status |
 | Ideas | Capture ideas, then schedule them onto the calendar |
-| Pillars | Themes with colour and share-of-calendar |
-| Campaigns | Goal, dates, linked content and progress |
 | Settings | Profile, default view, week start, time format, delete all local data |
 | Responsive | Sidebar on desktop, top bar and bottom navigation on phones and tablets, bottom-sheet forms |
 
@@ -101,7 +99,7 @@ apps-script/appsscript.json  Optional manifest with narrow permissions
 src/lib/leads.ts             The only code that sends data off the device
 src/lib/storage.ts           Versioned localStorage, with repair of damaged data
 src/state/store.tsx          App state and auto-save
-src/pages/                   Onboarding, Dashboard, Calendar, Ideas, Pillars, Campaigns, Settings, Privacy
+src/pages/                   Onboarding, Dashboard, Calendar, Ideas, Settings, Privacy
 src/components/              Layout, content editor, Turnstile widget, drag-to-reschedule
 tests/                       Backend tests, mock endpoint, browser tests
 .github/workflows/deploy.yml Build and publish to GitHub Pages on push to main

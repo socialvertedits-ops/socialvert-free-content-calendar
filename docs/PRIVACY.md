@@ -18,7 +18,7 @@ The full in-app notice (`#/privacy`, linked from the form, the sidebar and Setti
 
 ### What stays on the visitor's device
 
-Calendar entries (titles, captions, hashtags, notes, links, dates, statuses), content ideas, pillars, campaigns and display preferences. They are saved in the browser's local storage. None of it is transmitted to SocialVert or anyone else. There is no account, no cloud copy and no synchronisation.
+Calendar entries (titles, captions, hashtags, notes, links, dates, statuses), content ideas and display preferences. They are saved in the browser's local storage. None of it is transmitted to SocialVert or anyone else. There is no account, no cloud copy and no synchronisation.
 
 ### What is sent to SocialVert
 
@@ -61,7 +61,7 @@ Visitors can delete the calendar and profile from their browser under **Settings
 
 | Data | Visitor's browser | Google Sheet | Cloudflare | GitHub |
 | --- | --- | --- | --- | --- |
-| Calendar entries, ideas, pillars, campaigns | Yes | No | No | No |
+| Calendar entries, ideas | Yes | No | No | No |
 | Preferences, workspace ID | Yes | No | No | No |
 | Name, email, brand, platform, handle | Yes | Yes | No | No |
 | Consent and time of sign-up | Yes | Yes | No | No |

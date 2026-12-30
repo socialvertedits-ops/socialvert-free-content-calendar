@@ -4,9 +4,7 @@ import {
   HardDrive,
   LayoutDashboard,
   Lightbulb,
-  Megaphone,
   Settings,
-  Shapes,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -25,8 +23,6 @@ const NAV: NavItem[] = [
   { route: 'dashboard', label: 'Dashboard', shortLabel: 'Home', icon: LayoutDashboard },
   { route: 'calendar', label: 'Content Calendar', shortLabel: 'Calendar', icon: CalendarDays },
   { route: 'ideas', label: 'Content Ideas', shortLabel: 'Ideas', icon: Lightbulb },
-  { route: 'pillars', label: 'Content Pillars', shortLabel: 'Pillars', icon: Shapes },
-  { route: 'campaigns', label: 'Campaigns', shortLabel: 'Campaigns', icon: Megaphone },
   { route: 'settings', label: 'Settings', shortLabel: 'Settings', icon: Settings },
 ];
 

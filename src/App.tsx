@@ -4,11 +4,9 @@ import { Layout } from './components/Layout';
 import { ToastProvider } from './components/ui';
 import { useRoute } from './lib/router';
 import { CalendarPage } from './pages/CalendarPage';
-import { Campaigns } from './pages/Campaigns';
 import { Dashboard } from './pages/Dashboard';
 import { Ideas } from './pages/Ideas';
 import { Onboarding } from './pages/Onboarding';
-import { Pillars } from './pages/Pillars';
 import { Privacy } from './pages/Privacy';
 import { Settings } from './pages/Settings';
 import { StoreProvider, useStore } from './state/store';
@@ -35,8 +33,6 @@ function Screens() {
         {route === 'dashboard' && <Dashboard />}
         {route === 'calendar' && <CalendarPage />}
         {route === 'ideas' && <Ideas />}
-        {route === 'pillars' && <Pillars />}
-        {route === 'campaigns' && <Campaigns />}
         {route === 'settings' && <Settings />}
         {route === 'privacy' && <Privacy standalone={false} />}
       </Layout>

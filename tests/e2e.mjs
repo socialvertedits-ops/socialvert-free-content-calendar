@@ -554,30 +554,10 @@ try {
     equal([ws.ideas.length, ws.entries.length], [0, 3], 'ideas / entries after scheduling');
   });
 
-  await check('pillars and campaigns: create, then tag content with them', async () => {
-    await a.page.locator('aside nav a', { hasText: 'Content Pillars' }).click();
-    await a.page.getByRole('button', { name: 'Add your first pillar' }).click();
-    await a.page.fill('#pillar-name', 'Education');
-    await a.page.locator('[role="dialog"] button[type="submit"]').click();
-    await a.page.locator('[data-testid="pillar-list"] li', { hasText: 'Education' }).waitFor();
-
-    await a.page.locator('aside nav a', { hasText: 'Campaigns' }).click();
-    await a.page.getByRole('button', { name: 'Create your first campaign' }).click();
-    await a.page.fill('#campaign-name', 'Spring launch');
-    await a.page.fill('#campaign-goal', '50 sign-ups');
-    await a.page.fill('#campaign-start', TODAY);
-    await a.page.fill('#campaign-end', addDays(TODAY, 30));
-    await a.page.locator('[role="dialog"] button[type="submit"]').click();
-    await a.page.locator('[data-testid="campaign-list"] li', { hasText: 'Spring launch' }).waitFor();
-
-    await a.page.locator('[data-testid="campaign-list"]').getByRole('button', { name: 'Add content' }).click();
-    await a.page.locator('#entry-pillar').selectOption({ label: 'Education' });
-    await addContent(a.page, { title: 'Spring announcement' });
-    await a.page.locator('[data-testid="campaign-list"] li', { hasText: '0 of 1 published' }).waitFor();
-    const ws = await stored(a.page);
-    const entry = ws.entries.find((e) => e.title === 'Spring announcement');
-    equal([entry.pillarId, entry.campaignId], [ws.pillars[0].id, ws.campaigns[0].id], 'links on the entry');
-    await shot(a.page, 'desktop-09-campaigns');
+  await check('pillars and campaigns are gone: no menu items, old links open the dashboard', async () => {
+    equal(await a.page.locator('aside nav a', { hasText: /Pillars|Campaigns/ }).count(), 0, 'menu items');
+    await a.page.goto(`${APP_URL}#/campaigns`);
+    await a.page.locator('h1', { hasText: 'Welcome, Jordan' }).waitFor();
   });
 
   await check('settings: preferences and profile edits are saved locally', async () => {
@@ -618,7 +598,7 @@ try {
   });
 
   await check('no horizontal overflow on any desktop page', async () => {
-    for (const route of ['dashboard', 'calendar', 'ideas', 'pillars', 'campaigns', 'settings', 'privacy']) {
+    for (const route of ['dashboard', 'calendar', 'ideas', 'settings', 'privacy']) {
       await a.page.goto(`${APP_URL}#/${route}`);
       await a.page.waitForTimeout(150);
       expect((await overflow(a.page)) <= 0, `${route} overflows by ${await overflow(a.page)}px`);
@@ -668,7 +648,7 @@ try {
     workspaceB = await stored(b.page);
     expect(workspaceB.workspaceId !== workspaceA.workspaceId, 'workspace ids are identical');
     equal(workspaceB.entries.length, 0, "visitor B's entries");
-    expect((await stored(a.page)).entries.length === 4, "visitor A's entries changed");
+    expect((await stored(a.page)).entries.length === 3, "visitor A's entries changed");
   });
 
   await check('phone: add content in the bottom sheet', async () => {
@@ -736,7 +716,7 @@ try {
     await b.page.getByRole('tab', { name: 'List' }).tap();
     await b.page.locator('[data-testid="list-view"] li[data-entry-id]').waitFor();
     await shot(b.page, 'mobile-07-list');
-    for (const route of ['dashboard', 'calendar', 'ideas', 'pillars', 'campaigns', 'settings', 'privacy']) {
+    for (const route of ['dashboard', 'calendar', 'ideas', 'settings', 'privacy']) {
       await b.page.goto(`${APP_URL}#/${route}`);
       await b.page.waitForTimeout(150);
       expect((await overflow(b.page)) <= 0, `${route} overflows by ${await overflow(b.page)}px`);
@@ -755,7 +735,7 @@ try {
   await check("visitor A's calendar is untouched by visitor B", async () => {
     await a.page.reload({ waitUntil: 'load' });
     const ws = await stored(a.page);
-    equal([ws.workspaceId, ws.entries.length, ws.profile.fullName], [workspaceA.workspaceId, 4, 'Jordan Lee'], 'visitor A workspace');
+    equal([ws.workspaceId, ws.entries.length, ws.profile.fullName], [workspaceA.workspaceId, 3, 'Jordan Lee'], 'visitor A workspace');
   });
 
   await check('no JavaScript errors or Content-Security-Policy violations (visitor B)', async () => {

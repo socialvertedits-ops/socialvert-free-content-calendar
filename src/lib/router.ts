@@ -8,12 +8,10 @@ export type Route =
   | 'dashboard'
   | 'calendar'
   | 'ideas'
-  | 'pillars'
-  | 'campaigns'
   | 'settings'
   | 'privacy';
 
-const ROUTES: Route[] = ['dashboard', 'calendar', 'ideas', 'pillars', 'campaigns', 'settings', 'privacy'];
+const ROUTES: Route[] = ['dashboard', 'calendar', 'ideas', 'settings', 'privacy'];
 
 function parse(hash: string): Route {
   const name = hash.replace(/^#\/?/, '').split(/[/?]/)[0] ?? '';

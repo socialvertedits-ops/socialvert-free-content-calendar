@@ -10,7 +10,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         <p>
           Everything you create in the calendar is saved in your browser's local storage on the device you
           are using. That includes calendar entries (titles, captions, hashtags, notes, links, dates and
-          statuses), content ideas, content pillars, campaigns and your display preferences.
+          statuses), content ideas and your display preferences.
         </p>
         <p>
           None of it is transmitted to SocialVert or to anyone else. There is no account, no cloud copy and
