@@ -259,34 +259,28 @@ try {
     expect(own.every((r) => new URL(r.url).pathname.startsWith(BASE)), 'an asset was requested outside the base path');
   });
 
-  await check('onboarding shows the headline and the required privacy notice', async () => {
+  await check('onboarding shows the headline, a privacy policy link and no consent box', async () => {
     await a.page.locator('h1', { hasText: "Let's Build Your Content Calendar." }).waitFor();
-    const notice = await a.page.locator('[data-testid="privacy-notice"]').innerText();
-    equal(
-      notice.replace(/\s+/g, ' ').trim(),
-      'Your calendar entries are stored locally in your browser. SocialVert does not receive your calendar content. Your onboarding information, including your name, email and social media account details, is submitted to SocialVert for lead management.',
-      'privacy notice text',
-    );
+    equal(await a.page.locator('a[href="#/privacy"]', { hasText: 'Privacy Policy' }).count(), 1, 'privacy policy links');
+    equal(await a.page.locator('form input[type="checkbox"]').count(), 0, 'checkboxes in the form');
     expect((await a.page.locator('input[type="password"]').count()) === 0, 'a password field exists');
     await shot(a.page, 'desktop-01-onboarding');
   });
 
   await check('empty form: validation errors, nothing sent', async () => {
     await submitOnboarding(a.page);
-    for (const id of ['fullName', 'email', 'brandName', 'primaryPlatform', 'handle', 'consent']) {
+    for (const id of ['fullName', 'email', 'brandName', 'primaryPlatform', 'handle']) {
       await a.page.locator(`#ob-${id}-error`).waitFor({ timeout: 3000 });
     }
     equal(mock.requests.length, 0, 'requests received by the endpoint');
   });
 
-  await check('invalid email and missing consent are caught in the browser', async () => {
+  await check('an invalid email is caught in the browser', async () => {
     await fillOnboarding(a.page, { ...JORDAN, email: 'not-an-email' });
     await submitOnboarding(a.page);
     await a.page.locator('#ob-email-error').waitFor();
-    await a.page.fill('#ob-email', JORDAN.email);
-    await submitOnboarding(a.page);
-    await a.page.locator('#ob-consent-error').waitFor();
     equal(mock.requests.length, 0, 'requests received by the endpoint');
+    await a.page.fill('#ob-email', JORDAN.email);
   });
 
   await check('a pasted profile link is reduced to the handle', async () => {
@@ -294,7 +288,6 @@ try {
   });
 
   await check('Turnstile widget (real Cloudflare, test site key) issues a token', async () => {
-    await a.page.check('#ob-consent');
     await waitForToken(a.page);
   });
 
@@ -305,7 +298,6 @@ try {
     await a.page.unroute('**/exec');
     equal(await a.page.inputValue('#ob-email'), JORDAN.email, 'email field after failure');
     equal(await a.page.inputValue('#ob-brandName'), JORDAN.brandName, 'brand field after failure');
-    expect(await a.page.isChecked('#ob-consent'), 'consent was unticked');
     expect((await stored(a.page)) === null, 'a workspace was created despite the failure');
     equal(mock.gas.rows().length, 0, 'sheet rows');
   });
@@ -630,7 +622,6 @@ try {
 
   await check('phone sign-up works and adds a second, separate lead', async () => {
     await fillOnboarding(b.page, PRIYA);
-    await b.page.locator('#ob-consent').check();
     await waitUntilSubmittable(b.page);
     await b.page.locator('form button[type="submit"]').scrollIntoViewIfNeeded();
     await shot(b.page, 'mobile-02-onboarding-filled');
@@ -751,7 +742,6 @@ try {
     await control({ clearCache: true });
     await c.page.goto(APP_URL, { waitUntil: 'load' });
     await fillOnboarding(c.page, { ...JORDAN, email: 'Jordan.Lee@Example.com', handle: '@leestudio', secondary: [] });
-    await c.page.check('#ob-consent');
     await waitUntilSubmittable(c.page);
     await submitOnboarding(c.page);
     await c.page.locator('h1', { hasText: 'Welcome, Jordan' }).waitFor({ timeout: 30_000 });
@@ -777,7 +767,6 @@ try {
 
   await check('cooldown: the same email again within a minute is refused, no row', async () => {
     await fillOnboarding(c.page, { ...JORDAN, handle: '@leestudio', secondary: [] });
-    await c.page.check('#ob-consent');
     await waitUntilSubmittable(c.page);
     await submitOnboarding(c.page);
     await c.page.locator('[role="alert"]', { hasText: 'You just submitted this form' }).waitFor({ timeout: 30_000 });
@@ -785,16 +774,14 @@ try {
     equal(dataRows().length, 2, 'data rows after cooldown refusal');
   });
 
-  await check('a half-filled form survives a refresh (consent must be given again)', async () => {
+  await check('a half-filled form survives a refresh', async () => {
     await c.page.reload({ waitUntil: 'load' });
     equal(await c.page.inputValue('#ob-brandName'), JORDAN.brandName, 'brand after reload');
-    equal(await c.page.isChecked('#ob-consent'), false, 'consent after reload');
   });
 
   await check('Turnstile rejected by Cloudflare (always-fail test secret): no row, clear error', async () => {
     await control({ secret: TURNSTILE_TEST_SECRET_FAIL });
     await c.page.fill('#ob-email', 'new.person@example.net');
-    await c.page.check('#ob-consent');
     await waitUntilSubmittable(c.page);
     await submitOnboarding(c.page);
     await c.page.locator('[role="alert"]', { hasText: "spam check didn't pass" }).waitFor({ timeout: 30_000 });
@@ -918,7 +905,6 @@ try {
 
     await check('no site key + endpoint in "off" mode: sign-up works and writes one lead', async () => {
       await fillOnboarding(e.page, { fullName: 'Sam Okafor', email: 'sam@example.net', brandName: 'Okafor Media', platform: 'youtube', handle: '@okaformedia' });
-      await e.page.check('#ob-consent');
       await submitOnboarding(e.page);
       await e.page.locator('h1', { hasText: 'Welcome, Sam' }).waitFor({ timeout: 20_000 });
       const rows = noCapMock.gas.rows();
@@ -939,7 +925,6 @@ try {
       const f = await newVisitor(browser, { viewport: { width: 1366, height: 850 } });
       await f.page.goto(NOCAP_URL, { waitUntil: 'load' });
       await fillOnboarding(f.page, { fullName: 'Rosa Diaz', email: 'rosa@example.net', brandName: 'Diaz Co', platform: 'instagram', handle: '@diazco' });
-      await f.page.check('#ob-consent');
       await submitOnboarding(f.page);
       await f.page.locator('form [role="alert"]', { hasText: "couldn't be accepted" }).waitFor({ timeout: 20_000 });
       equal(noCapMock.gas.rows().length, 2, 'rows in the sheet');

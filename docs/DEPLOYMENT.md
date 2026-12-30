@@ -66,7 +66,7 @@ From the project folder:
 ```bash
 git init -b main
 git add .
-git commit -m "SocialVert content calendar"
+git commit -m "Socialvert content calendar"
 git remote add origin https://github.com/<account>/<repository>.git
 git push -u origin main
 ```
@@ -76,7 +76,7 @@ git push -u origin main
 ### The same with the GitHub CLI
 
 ```bash
-git init -b main && git add . && git commit -m "SocialVert content calendar"
+git init -b main && git add . && git commit -m "Socialvert content calendar"
 gh repo create <account>/<repository> --public --source . --remote origin
 gh api --method POST repos/<account>/<repository>/pages -f build_type=workflow
 gh variable set VITE_APPS_SCRIPT_URL --body "https://script.google.com/macros/s/…/exec"

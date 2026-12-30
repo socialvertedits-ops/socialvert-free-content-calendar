@@ -226,7 +226,7 @@ export function Settings() {
                 Save profile
               </Button>
               <p className="text-xs text-ink-500">
-                Edits are not sent to SocialVert. Only your original sign-up details were submitted.
+                Edits are not sent to Socialvert. Only your original sign-up details were submitted.
               </p>
             </div>
           </form>
@@ -287,7 +287,7 @@ export function Settings() {
               <li>Clearing browsing data or site data for this website deletes your calendar.</li>
               <li>Private or incognito windows forget it when they are closed.</li>
               <li>It does not follow you to another device or another browser.</li>
-              <li>There is no cloud copy and no account, so SocialVert cannot restore it.</li>
+              <li>There is no cloud copy and no account, so Socialvert cannot restore it.</li>
             </ul>
           </div>
 
@@ -325,7 +325,7 @@ export function Settings() {
             Your profile, {workspace.entries.length} calendar{' '}
             {workspace.entries.length === 1 ? 'entry' : 'entries'} and ideas will be
             permanently removed from this device. This can't be undone. The sign-up details you sent to
-            SocialVert are not affected.
+            Socialvert are not affected.
           </>
         }
         confirmLabel="Delete everything"

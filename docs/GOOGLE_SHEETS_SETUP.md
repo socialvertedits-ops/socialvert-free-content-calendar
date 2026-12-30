@@ -24,7 +24,7 @@ Calendar content is never written here. The website does not send it, and the sc
 
 ## 1. Create the sheet and the script
 
-1. Go to <https://sheets.new> to create a blank spreadsheet. Name it, for example, `SocialVert Content Calendar Leads`.
+1. Go to <https://sheets.new> to create a blank spreadsheet. Name it, for example, `Socialvert Content Calendar Leads`.
 2. In the menu choose **Extensions > Apps Script**. A code editor opens in a new tab.
 3. Delete everything in the editor, then paste the full contents of [`apps-script/Code.gs`](../apps-script/Code.gs).
 4. Click the save icon. Name the project, for example, `Content Calendar Leads`.

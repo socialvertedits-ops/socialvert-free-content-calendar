@@ -12,7 +12,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           <li>Your name and email address</li>
           <li>Your business or brand name</li>
           <li>Your social media platforms and handle</li>
-          <li>Your consent and the time you gave it</li>
+          <li>The time you signed up</li>
         </ul>
         <p>We never ask for social media passwords or other login details.</p>
       </>
@@ -22,8 +22,8 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     title: 'How we use it',
     body: (
       <p>
-        We use your sign-up details to manage your registration and to contact you about SocialVert's
-        services. We do not sell your information. SocialVert may use service providers to process it on
+        We use your sign-up details to manage your registration and to contact you about Socialvert's
+        services. We do not sell your information. Socialvert may use service providers to process it on
         our behalf.
         {turnstileEnabled &&
           ' The sign-up form uses Cloudflare Turnstile to prevent spam, which processes technical information such as your IP address.'}
@@ -35,7 +35,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <p>
         Your calendar entries and content ideas are stored in your browser on this device. They are not
-        sent to SocialVert. Clearing your browser data removes them, and they cannot be recovered. The
+        sent to Socialvert. Clearing your browser data removes them, and they cannot be recovered. The
         tool has no accounts or passwords, so anyone using this browser can open the calendar.
       </p>
     ),
@@ -49,7 +49,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <p>
         You can delete your calendar and profile from this browser at any time in Settings. To access,
-        correct or delete your sign-up details, contact SocialVert through its official channels.
+        correct or delete your sign-up details, contact Socialvert through its official channels.
       </p>
     ),
   },
@@ -68,13 +68,13 @@ export function Privacy({ standalone }: { standalone: boolean }) {
         </a>
       )}
       <h1 className="text-2xl font-extrabold md:text-[28px]">Privacy Policy</h1>
-      <p className="mt-1 text-sm text-ink-500">SocialVert Content Calendar</p>
+      <p className="mt-1 text-sm text-ink-500">Socialvert Content Calendar</p>
 
       <div className="mt-6 rounded-2xl border border-brand-200 bg-brand-50 p-5">
         <p className="text-[15px] leading-relaxed font-medium text-brand-950">
-          Your calendar entries are stored locally in your browser. SocialVert does not receive your
+          Your calendar entries are stored locally in your browser. Socialvert does not receive your
           calendar content. Your onboarding information, including your name, email and social media
-          account details, is submitted to SocialVert for lead management.
+          account details, is submitted to Socialvert for lead management.
         </p>
       </div>
 
@@ -96,7 +96,7 @@ export function Privacy({ standalone }: { standalone: boolean }) {
   return (
     <div className="min-h-dvh">
       <header className="border-b border-ink-200/70 bg-white px-4 py-4 md:px-8">
-        <a href="#/dashboard" aria-label="SocialVert Content Calendar">
+        <a href="#/dashboard" aria-label="Socialvert Content Calendar">
           <Logo />
         </a>
       </header>

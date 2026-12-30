@@ -1,5 +1,5 @@
 /**
- * SocialVert Content Calendar: lead capture endpoint (Google Apps Script).
+ * Socialvert Content Calendar: lead capture endpoint (Google Apps Script).
  *
  * Receives the onboarding form from the static site and appends ONE row per
  * valid, new lead to a Google Sheet. It never receives calendar content: the

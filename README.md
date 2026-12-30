@@ -1,15 +1,15 @@
-# SocialVert Content Calendar
+# Socialvert Content Calendar
 
-A free social media content calendar from SocialVert. Anyone can open it, tell us who they are, and start planning posts. There is no account, no password and no paid backend.
+A free social media content calendar from Socialvert. Anyone can open it, tell us who they are, and start planning posts. There is no account, no password and no paid backend.
 
 - **The calendar lives in the visitor's browser.** Entries and ideas are saved in `localStorage` and are never sent anywhere.
-- **Only the sign-up details reach SocialVert.** Name, email, brand, platform and handle go to a Google Sheet through a Google Apps Script endpoint, once, with consent.
+- **Only the sign-up details reach Socialvert.** Name, email, brand, platform and handle go to a Google Sheet through a Google Apps Script endpoint, once.
 - **It costs nothing to run.** Static files on GitHub Pages, a Google Sheet, Apps Script and the free tier of Cloudflare Turnstile.
 
 ## How it fits together
 
 ```
- Visitor's browser                                   SocialVert
+ Visitor's browser                                   Socialvert
 ┌────────────────────────────────────┐
 │ React app (static files from       │   sign-up form only, once
 │ GitHub Pages)                      │ ───────────────────────────►  Google Apps Script  ──►  Google Sheet
@@ -27,7 +27,7 @@ A free social media content calendar from SocialVert. Anyone can open it, tell u
 
 | Area | What is included |
 | --- | --- |
-| Onboarding | "Let's Build Your Content Calendar." form, validation, consent, Turnstile, retry without losing input |
+| Onboarding | "Let's Build Your Content Calendar." form, validation, Turnstile, retry without losing input |
 | Dashboard | Welcome with name and brand, platform labels, total / upcoming / published / in-progress counts, weekly overview, up next |
 | Calendar | Month, week and list views, previous / next / today, add, edit, delete, duplicate, drag-and-drop rescheduling (mouse and touch), platform filter, status filter, search |
 | Content item | Title, platform, format, date, time, caption, hashtags, creative notes, reference links, status |
@@ -41,7 +41,7 @@ Statuses: Idea, In Progress, Ready, Published.
 ## What this tool is not
 
 - **It is not secure multi-user software.** There is no login. A name and an email personalise the workspace; they do not protect it. Anyone who can use the same browser profile on the same device can open the calendar stored there. A client-side password or access code would not change that, so none is offered.
-- **It is not a backup.** Clearing browser data, private browsing, or switching device or browser means the calendar is gone. SocialVert cannot restore it because SocialVert never had it. The app says this on the dashboard, in Settings and in the privacy notice.
+- **It is not a backup.** Clearing browser data, private browsing, or switching device or browser means the calendar is gone. Socialvert cannot restore it because Socialvert never had it. The app says this on the dashboard, in Settings and in the privacy notice.
 - **It does not connect to social media accounts** and never asks for their passwords.
 
 ## Run it locally

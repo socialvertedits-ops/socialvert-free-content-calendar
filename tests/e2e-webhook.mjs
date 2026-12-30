@@ -139,7 +139,6 @@ try {
     await page.fill('#ob-handle', '@okaformedia');
     await page.locator('fieldset button[aria-pressed]', { hasText: 'Instagram' }).click();
     await page.locator('fieldset button[aria-pressed]', { hasText: 'TikTok' }).click();
-    await page.check('#ob-consent');
   };
   const stored = () => page.evaluate((key) => window.localStorage.getItem(key), STORAGE_KEY);
 
@@ -181,7 +180,7 @@ try {
         handle: '@okaformedia',
         secondaryPlatforms: 'Instagram, TikTok',
         consent: 'Consented',
-        source: 'SocialVert Content Calendar',
+        source: 'Socialvert Content Calendar',
       },
       'fields sent',
     );

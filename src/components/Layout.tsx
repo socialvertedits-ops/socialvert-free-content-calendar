@@ -46,7 +46,7 @@ export function Logo({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
             tone === 'dark' ? 'text-ink-900' : 'text-white',
           )}
         >
-          SocialVert
+          Socialvert
         </span>
         <span
           className={cx('block text-[11px] font-medium', tone === 'dark' ? 'text-ink-500' : 'text-white/70')}
@@ -160,7 +160,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
 
       {/* Mobile / tablet top bar */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-ink-200/70 bg-white/90 px-4 backdrop-blur lg:hidden">
-        <a href="#/dashboard" aria-label="SocialVert Content Calendar, dashboard">
+        <a href="#/dashboard" aria-label="Socialvert Content Calendar, dashboard">
           <Logo />
         </a>
         <button

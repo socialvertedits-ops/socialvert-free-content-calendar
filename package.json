@@ -2,7 +2,7 @@
   "name": "socialvert-content-calendar",
   "private": true,
   "version": "1.0.0",
-  "description": "Free social media content calendar by SocialVert. Static site: calendar data stays in the browser.",
+  "description": "Free social media content calendar by Socialvert. Static site: calendar data stays in the browser.",
   "type": "module",
   "scripts": {
     "dev": "vite",

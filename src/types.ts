@@ -22,7 +22,7 @@ export type StatusId = 'idea' | 'in_progress' | 'ready' | 'published';
 
 export type CalendarView = 'month' | 'week' | 'list';
 
-/** What the visitor told us during onboarding. Stored locally; a copy goes to SocialVert as a lead. */
+/** What the visitor told us during onboarding. Stored locally; a copy goes to Socialvert as a lead. */
 export interface Profile {
   fullName: string;
   email: string;
@@ -30,7 +30,7 @@ export interface Profile {
   primaryPlatform: PlatformId;
   handle: string;
   secondaryPlatforms: PlatformId[];
-  /** ISO timestamp of when consent was given. */
+  /** ISO timestamp of sign-up. The name is kept so saved workspaces still load. */
   consentAt: string;
 }
 

@@ -1,7 +1,7 @@
 /**
  * @OnlyCurrentDoc
  *
- * SocialVert Content Calendar: lead capture endpoint (Google Apps Script).
+ * Socialvert Content Calendar: lead capture endpoint (Google Apps Script).
  * Version WITHOUT Cloudflare Turnstile.
  *
  * Receives the onboarding form from the static site and appends ONE row per

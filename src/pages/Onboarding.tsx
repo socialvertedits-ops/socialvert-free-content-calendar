@@ -37,7 +37,6 @@ function loadDraft(): OnboardingValues {
       secondaryPlatforms: Array.isArray(data.secondaryPlatforms)
         ? data.secondaryPlatforms.filter((p) => ids.includes(p))
         : [],
-      consent: false,
     };
   } catch {
     return EMPTY_ONBOARDING;
@@ -46,7 +45,7 @@ function loadDraft(): OnboardingValues {
 
 function saveDraft(values: OnboardingValues) {
   try {
-    window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...values, consent: false }));
+    window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(values));
   } catch {
     // Storage is optional here.
   }
@@ -66,7 +65,6 @@ const FIELD_ORDER: Array<keyof OnboardingValues> = [
   'brandName',
   'primaryPlatform',
   'handle',
-  'consent',
 ];
 
 export function Onboarding() {
@@ -156,6 +154,7 @@ export function Onboarding() {
       platform: primary,
       handle: cleaned.handle,
       secondaryPlatforms: cleaned.secondaryPlatforms.filter((p) => p !== primary),
+      // The endpoint refuses a lead without this field. The form has no consent box.
       consent: true,
       website: honeypot,
       ...(turnstileEnabled && token ? { turnstileToken: token } : {}),
@@ -212,7 +211,7 @@ export function Onboarding() {
               },
               {
                 title: 'Your calendar stays on your device',
-                text: 'Entries are saved in this browser. SocialVert never receives them.',
+                text: 'Entries are saved in this browser. Socialvert never receives them.',
               },
               {
                 title: 'No passwords, ever',
@@ -227,7 +226,7 @@ export function Onboarding() {
           </ul>
         </div>
         <p className="relative mt-8 hidden text-xs text-white/60 lg:block">
-          A free tool from SocialVert.
+          A free tool from Socialvert.
         </p>
       </section>
 
@@ -398,43 +397,6 @@ export function Onboarding() {
                 />
               </div>
 
-              <div className="rounded-2xl border border-brand-100 bg-brand-50/60 p-4">
-                <p className="flex items-center gap-2 text-[13px] font-bold text-brand-900">
-                  Privacy notice
-                </p>
-                <p className="mt-2 text-[13px] leading-relaxed text-ink-700" data-testid="privacy-notice">
-                  Your calendar entries are stored locally in your browser. SocialVert does not receive your
-                  calendar content. Your onboarding information, including your name, email and social media
-                  account details, is submitted to SocialVert for lead management.
-                </p>
-                <p className="mt-2 text-[13px] leading-relaxed text-ink-600">
-                  We never ask for your social media password.{' '}
-                  <a href="#/privacy" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
-                    Read the full privacy notice
-                  </a>
-                  .
-                </p>
-                <label className="mt-3 flex cursor-pointer items-start gap-3">
-                  <input
-                    id="ob-consent"
-                    type="checkbox"
-                    className="mt-0.5 size-5 shrink-0 rounded border-ink-300 accent-brand-600"
-                    checked={values.consent}
-                    onChange={(e) => set('consent', e.target.checked)}
-                    aria-invalid={Boolean(errors.consent)}
-                    aria-describedby={errors.consent ? 'ob-consent-error' : undefined}
-                  />
-                  <span className="text-[13px] leading-relaxed font-medium text-ink-800">
-                    I agree that SocialVert may store the details above and contact me about its services.
-                  </span>
-                </label>
-                {errors.consent && (
-                  <p id="ob-consent-error" role="alert" className="mt-2 text-[13px] font-medium text-rose-600">
-                    {errors.consent}
-                  </p>
-                )}
-              </div>
-
               {leadCaptureConfigured && turnstileEnabled && (
                 <Turnstile ref={turnstile} siteKey={config.turnstileSiteKey} onToken={setToken} />
               )}
@@ -475,7 +437,10 @@ export function Onboarding() {
           </div>
           <p className="mt-5 text-center text-xs text-ink-500">
             {turnstileEnabled ? 'Spam protection by Cloudflare Turnstile. ' : ''}Free to use, no account or
-            password required.
+            password required.{' '}
+            <a href="#/privacy" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
+              Privacy Policy
+            </a>
           </p>
         </div>
       </section>

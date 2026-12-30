@@ -270,7 +270,7 @@ export function Dashboard() {
           </span>
           <h2 className="mt-3 text-base font-bold">Saved in this browser</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-ink-600">
-            Your calendar is stored on this device and saves automatically. SocialVert never receives it.
+            Your calendar is stored on this device and saves automatically. Socialvert never receives it.
           </p>
           <p className="mt-2 text-sm leading-relaxed text-ink-600">
             Clearing your browser data, using private browsing or switching to another device or browser

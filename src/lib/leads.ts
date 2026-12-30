@@ -1,5 +1,5 @@
 /**
- * The ONLY place in the application that sends data to SocialVert.
+ * The ONLY place in the application that sends data to Socialvert.
  *
  * It posts the onboarding (lead) details to the Google Apps Script endpoint,
  * or to a plain webhook when VITE_LEAD_WEBHOOK_URL is set.
@@ -95,7 +95,7 @@ async function submitLeadToWebhook(payload: LeadPayload): Promise<LeadResult> {
     handle: payload.handle,
     secondaryPlatforms: payload.secondaryPlatforms.map(platformLabel).join(', '),
     consent: 'Consented',
-    source: 'SocialVert Content Calendar',
+    source: 'Socialvert Content Calendar',
   });
 
   const controller = new AbortController();

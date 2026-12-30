@@ -8,7 +8,6 @@ export interface OnboardingValues {
   primaryPlatform: PlatformId | '';
   handle: string;
   secondaryPlatforms: PlatformId[];
-  consent: boolean;
 }
 
 export type OnboardingErrors = Partial<Record<keyof OnboardingValues, string>>;
@@ -20,7 +19,6 @@ export const EMPTY_ONBOARDING: OnboardingValues = {
   primaryPlatform: '',
   handle: '',
   secondaryPlatforms: [],
-  consent: false,
 };
 
 /** Same rule as the Apps Script endpoint, so the form and the server agree. */
@@ -81,8 +79,6 @@ export function validateOnboarding(values: OnboardingValues): OnboardingErrors {
   if (!handle || handle === '@') errors.handle = 'Enter your username or handle.';
   else if (!HANDLE_RE.test(handle))
     errors.handle = 'Use just the username, for example @yourbrand.';
-
-  if (!values.consent) errors.consent = 'Please confirm to continue.';
 
   return errors;
 }
