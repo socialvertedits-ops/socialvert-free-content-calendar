@@ -729,7 +729,8 @@ try {
     const sizes = await b.page.locator('nav[aria-label="Main"] a').evaluateAll((els) =>
       els.filter((el) => el.offsetParent !== null).map((el) => Math.round(Math.min(el.getBoundingClientRect().width, el.getBoundingClientRect().height))),
     );
-    expect(sizes.length === 5 && sizes.every((s) => s >= 40), `nav target sizes: ${sizes}`);
+    // Home, Calendar and Ideas; Settings is the gear button in the header.
+    expect(sizes.length === 3 && sizes.every((s) => s >= 40), `nav target sizes: ${sizes}`);
   });
 
   await check("visitor A's calendar is untouched by visitor B", async () => {
