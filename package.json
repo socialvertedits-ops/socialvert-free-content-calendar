@@ -12,6 +12,7 @@
     "mock:endpoint": "node tests/mock-endpoint.mjs",
     "test:backend": "node tests/apps-script.test.mjs",
     "test:e2e": "node tests/e2e.mjs",
+    "test:e2e:webhook": "node tests/e2e-webhook.mjs",
     "test": "npm run test:backend && npm run test:e2e"
   },
   "dependencies": {

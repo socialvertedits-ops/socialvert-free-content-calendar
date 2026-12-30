@@ -971,8 +971,13 @@ try {
       equal(e.problems, [], 'browser problems');
     });
   } finally {
+    // The browser is still open here and holds keep-alive connections, which
+    // would make a plain close() wait for ever.
     await noCapMock.close();
-    await new Promise((done) => noCapServer.close(done));
+    await new Promise((done) => {
+      noCapServer.close(done);
+      noCapServer.closeAllConnections();
+    });
   }
 } finally {
   await browser.close();

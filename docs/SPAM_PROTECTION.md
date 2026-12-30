@@ -155,3 +155,13 @@ Only the script's owner can switch it off; nothing a visitor sends changes it. I
 What still protects the sheet in this mode: the payload size limit, the unknown-field check, field validation, the honeypot, duplicate-email detection, the per-email cooldown, the 60 requests per minute limit and the daily limit.
 
 What is lost: nothing checks that a real browser filled in the form. A script can post made-up but valid-looking sign-ups straight to the endpoint until the daily limit is reached (500 by default). Consider a lower `DAILY_LIMIT` while Turnstile is off, and switch Turnstile on before promoting the site widely. To switch it on, delete `TURNSTILE_MODE`, add `TURNSTILE_SECRET` and `ALLOWED_HOSTNAMES`, set `VITE_TURNSTILE_SITE_KEY` and redeploy the site.
+
+## Sending sign-ups to a webhook instead (for example n8n)
+
+Set the repository variable `VITE_LEAD_WEBHOOK_URL` to the webhook's production URL. The site then posts each sign-up there as ordinary form fields and does not use Apps Script or Turnstile.
+
+Fields sent: `submittedAt`, `fullName`, `email`, `brandName`, `platform`, `handle`, `secondaryPlatforms`, `consent`, `source`. Calendar content is never sent.
+
+The webhook must accept `POST`, allow requests from the site's origin (CORS), and answer with any 2xx status. An answer of `{"ok": false}` is treated as a refusal.
+
+None of the checks in this document apply in this mode. The webhook URL is public, because it is in the JavaScript every visitor downloads, so anyone can post to it. The form still validates fields and drops honeypot submissions, but that is in the browser only and a script can skip it. Duplicate detection, rate limits and validation have to be built into the workflow that receives the webhook.

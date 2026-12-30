@@ -21,7 +21,7 @@ const CODE_PATH = fileURLToPath(new URL('../apps-script/Code.gs', import.meta.ur
  *        Stand-in for UrlFetchApp.fetch (the Turnstile siteverify call).
  * @param {Record<string, string>} [options.properties] Initial Script Properties.
  */
-export function createGasEnvironment({ fetch, properties = {} }) {
+export function createGasEnvironment({ fetch, properties = {}, codePath = CODE_PATH }) {
   const clock = { now: Date.UTC(2026, 0, 15, 12, 0, 0) };
   const state = {
     properties: { ...properties },
@@ -194,7 +194,7 @@ export function createGasEnvironment({ fetch, properties = {} }) {
   };
 
   vm.createContext(sandbox);
-  vm.runInContext(readFileSync(CODE_PATH, 'utf8'), sandbox, { filename: 'Code.gs' });
+  vm.runInContext(readFileSync(codePath, 'utf8'), sandbox, { filename: 'Code.gs' });
 
   return {
     state,

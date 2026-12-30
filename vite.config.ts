@@ -13,7 +13,7 @@ import tailwindcss from '@tailwindcss/vite';
  * It is only applied on `vite build` because the dev server relies on inline
  * scripts and a websocket for hot reload.
  */
-function contentSecurityPolicy(leadEndpoint: string): Plugin {
+function contentSecurityPolicy(...leadEndpoints: string[]): Plugin {
   return {
     name: 'socialvert-csp',
     apply: 'build',
@@ -25,10 +25,12 @@ function contentSecurityPolicy(leadEndpoint: string): Plugin {
         'https://*.googleusercontent.com',
         'https://challenges.cloudflare.com',
       ]);
-      try {
-        if (leadEndpoint) connect.add(new URL(leadEndpoint).origin);
-      } catch {
-        // An invalid URL is reported by the app at runtime; ignore it here.
+      for (const endpoint of leadEndpoints) {
+        try {
+          if (endpoint) connect.add(new URL(endpoint).origin);
+        } catch {
+          // An invalid URL is reported by the app at runtime; ignore it here.
+        }
       }
       const policy = [
         "default-src 'self'",
@@ -57,7 +59,7 @@ export default defineConfig(({ mode }) => {
     // page or custom domain). The GitHub Actions workflow passes the exact
     // Pages base path, e.g. "/socialvert-content-calendar/".
     base: process.env.VITE_BASE_PATH || './',
-    plugins: [react(), tailwindcss(), contentSecurityPolicy(env.VITE_APPS_SCRIPT_URL ?? '')],
+    plugins: [react(), tailwindcss(), contentSecurityPolicy(env.VITE_APPS_SCRIPT_URL ?? '', env.VITE_LEAD_WEBHOOK_URL ?? '')],
     build: {
       target: 'es2020',
       // Never inline assets as data: URLs, so the Content-Security-Policy can

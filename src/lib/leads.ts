@@ -1,12 +1,14 @@
 /**
  * The ONLY place in the application that sends data to SocialVert.
  *
- * It posts the onboarding (lead) details to the Google Apps Script endpoint.
+ * It posts the onboarding (lead) details to the Google Apps Script endpoint,
+ * or to a plain webhook when VITE_LEAD_WEBHOOK_URL is set.
  * The payload type below is the complete list of what is sent. Calendar
  * entries, ideas, pillars, campaigns, preferences and the workspace id are
  * not part of it and are never transmitted.
  */
-import { config } from './config';
+import { PLATFORMS } from '../constants';
+import { config, usesLeadWebhook } from './config';
 import type { PlatformId } from '../types';
 
 export interface LeadPayload {
@@ -67,7 +69,69 @@ function failure(code: LeadErrorCode): LeadResult {
 
 const TIMEOUT_MS = 25_000;
 
+const platformLabel = (id: PlatformId) => PLATFORMS.find((p) => p.id === id)?.label ?? id;
+
+/**
+ * Sends the lead to a plain webhook (for example n8n) as ordinary form
+ * fields, which webhook tools read without any setup. Exactly these fields
+ * are sent, and nothing else:
+ *   submittedAt, fullName, email, brandName, platform, handle,
+ *   secondaryPlatforms, consent, source
+ *
+ * A webhook has none of the Apps Script endpoint's checks. Whatever spam
+ * filtering, duplicate handling or rate limiting is wanted has to be built
+ * into the workflow that receives it.
+ */
+async function submitLeadToWebhook(payload: LeadPayload): Promise<LeadResult> {
+  // A filled honeypot means a bot: report success, send nothing.
+  if (payload.website) return { ok: true };
+
+  const fields = new URLSearchParams({
+    submittedAt: new Date().toISOString(),
+    fullName: payload.fullName,
+    email: payload.email,
+    brandName: payload.brandName,
+    platform: platformLabel(payload.platform),
+    handle: payload.handle,
+    secondaryPlatforms: payload.secondaryPlatforms.map(platformLabel).join(', '),
+    consent: 'Consented',
+    source: 'SocialVert Content Calendar',
+  });
+
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const response = await fetch(config.leadWebhookUrl, {
+      method: 'POST',
+      // A URLSearchParams body is sent as application/x-www-form-urlencoded,
+      // a "simple" cross-origin request, so the browser sends no preflight.
+      body: fields,
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: controller.signal,
+    });
+    if (response.status === 429) return failure('rate_limited');
+    if (!response.ok) return failure('server_error');
+    // Any 2xx answer means the webhook took the lead, unless it says otherwise.
+    try {
+      const data: unknown = await response.json();
+      if (typeof data === 'object' && data !== null && (data as { ok?: unknown }).ok === false) {
+        const code = (data as { code?: unknown }).code;
+        return failure(typeof code === 'string' && KNOWN_CODES.has(code) ? (code as LeadErrorCode) : 'server_error');
+      }
+    } catch {
+      // An empty or non-JSON 2xx body is still a success.
+    }
+    return { ok: true };
+  } catch {
+    return failure('network');
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 export async function submitLead(payload: LeadPayload): Promise<LeadResult> {
+  if (usesLeadWebhook) return submitLeadToWebhook(payload);
   if (!config.appsScriptUrl) return failure('not_configured');
 
   const controller = new AbortController();

@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 import { Logo } from '../components/Layout';
-import { turnstileEnabled } from '../lib/config';
+import { turnstileEnabled, usesLeadWebhook } from '../lib/config';
 
 const SECTIONS: { title: string; body: React.ReactNode }[] = [
   {
@@ -82,8 +82,9 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         <p>
           {turnstileEnabled &&
             'The sign-up form uses Cloudflare Turnstile to tell people from bots. To do that, Cloudflare processes technical information about your browser and connection, such as your IP address, when the form loads. '}
-          The form is received by Google Apps Script and stored in Google Sheets, so Google processes the
-          sign-up details on SocialVert's behalf.
+          {usesLeadWebhook
+            ? "The form is sent to SocialVert's automation server, which adds the sign-up details to SocialVert's lead list."
+            : "The form is received by Google Apps Script and stored in Google Sheets, so Google processes the sign-up details on SocialVert's behalf."}
         </p>
         <p>
           The app does not use advertising trackers, analytics scripts or tracking cookies. After sign-up,

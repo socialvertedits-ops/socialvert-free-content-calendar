@@ -8,6 +8,8 @@
  * fails. The end-to-end test (e2e.mjs) uses Cloudflare's real test keys.
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createGasEnvironment } from './gas-harness.mjs';
 
 const SECRET = 'test-secret';
@@ -166,6 +168,43 @@ test('only the exact value "off" disables Turnstile; a visitor cannot switch it 
     assert.equal(gas.post(lead({ turnstileToken: 'forged' })).code, 'captcha_failed');
     assert.equal(gas.rows().length, 0);
   }
+});
+
+test('Code.no-turnstile.gs: accepts leads, keeps every other check, never makes an outside request', () => {
+  const codePath = fileURLToPath(new URL('../apps-script/Code.no-turnstile.gs', import.meta.url));
+  const source = readFileSync(codePath, 'utf8');
+  assert.ok(source.includes('@OnlyCurrentDoc'), 'asks only for the current spreadsheet');
+  for (const word of ['UrlFetchApp', 'openById']) assert.ok(!source.includes(word), `must not use ${word}`);
+
+  const gas = createGasEnvironment({
+    fetch: () => {
+      throw new Error('no outside request expected');
+    },
+    properties: { DAILY_LIMIT: '2' },
+    codePath,
+  });
+  const { turnstileToken, ...base } = lead();
+  assert.deepEqual(gas.get(), { ok: true, service: 'socialvert-content-calendar-leads' });
+  assert.equal(gas.post({ ...base, consent: false }).code, 'invalid');
+  assert.equal(gas.post({ ...base, entries: [] }).code, 'invalid');
+  assert.equal(gas.post({ ...base, email: 'nope' }).code, 'invalid');
+  assert.deepEqual(gas.post({ ...base, website: 'http://spam.example' }), { ok: true });
+  assert.equal(gas.rows().length, 0);
+  assert.deepEqual(gas.post(base), { ok: true });
+  assert.deepEqual(gas.rows()[0], ['Timestamp', 'Full name', 'Email', 'Brand name', 'Social media platform', 'Social media handle', 'Secondary platforms', 'Consent status', 'Submission status']);
+  assert.deepEqual(gas.rows()[1].slice(1), ['Jordan Lee', 'jordan@example.com', 'Lee Studio', 'Instagram', "'@leestudio", 'TikTok, YouTube', 'Consented', 'Accepted']);
+  assert.equal(gas.post(base).code, 'cooldown');
+  gas.clock.now += 61_000;
+  assert.deepEqual(gas.post(base), { ok: true });
+  assert.equal(gas.rows().length, 2);
+  // A site built with the widget still sends a token; it is accepted and ignored.
+  assert.deepEqual(gas.post(lead({ email: 'second@example.com' })), { ok: true });
+  assert.equal(gas.post({ ...base, email: 'third@example.com' }).code, 'daily_limit');
+  assert.equal(gas.rows().length, 3);
+  gas.state.lockAvailable = false;
+  gas.clock.now += 86_400_000;
+  assert.equal(gas.post({ ...base, email: 'fourth@example.com' }).code, 'busy');
+  assert.equal(gas.state.fetchCalls.length, 0);
 });
 
 test('a Cloudflare outage (HTTP 500 or thrown error) rejects the submission', () => {

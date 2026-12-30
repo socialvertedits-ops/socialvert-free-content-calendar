@@ -122,7 +122,11 @@ export function startMockEndpoint({ port = 8787, secret = TURNSTILE_TEST_SECRET_
         gas,
         /** Every POST body the endpoint received, for privacy assertions. */
         requests,
-        close: () => new Promise((done) => server.close(done)),
+        close: () =>
+          new Promise((done) => {
+            server.close(done);
+            server.closeAllConnections();
+          }),
       }),
     );
   });
