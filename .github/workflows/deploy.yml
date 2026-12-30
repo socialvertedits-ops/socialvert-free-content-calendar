@@ -6,7 +6,8 @@ name: Deploy to GitHub Pages
 #   Settings > Pages > Build and deployment > Source: "GitHub Actions"
 #   Settings > Secrets and variables > Actions > Variables:
 #     VITE_APPS_SCRIPT_URL      the Apps Script web app URL (ends in /exec)
-#     VITE_TURNSTILE_SITE_KEY   the Cloudflare Turnstile SITE key
+#     VITE_TURNSTILE_SITE_KEY   the Cloudflare Turnstile SITE key (optional;
+#                               see docs/SPAM_PROTECTION.md)
 #
 # Both are stored as *variables*, not secrets, on purpose: they are public
 # values that end up in the JavaScript every visitor downloads. The Turnstile
@@ -51,9 +52,14 @@ jobs:
         run: npm run test:backend
 
       - name: Warn if sign-up is not configured
-        if: ${{ vars.VITE_APPS_SCRIPT_URL == '' || vars.VITE_TURNSTILE_SITE_KEY == '' }}
+        if: ${{ vars.VITE_APPS_SCRIPT_URL == '' }}
         run: |
-          echo "::warning title=Sign-up not configured::VITE_APPS_SCRIPT_URL and/or VITE_TURNSTILE_SITE_KEY are not set as repository variables. The site will deploy, but the onboarding form will show 'Sign-up isn't switched on yet' and nobody will be able to get in."
+          echo "::warning title=Sign-up not configured::VITE_APPS_SCRIPT_URL is not set as a repository variable. The site will deploy, but the onboarding form will show 'Sign-up isn't switched on yet' and nobody will be able to get in."
+
+      - name: Note if the Cloudflare check is off
+        if: ${{ vars.VITE_APPS_SCRIPT_URL != '' && vars.VITE_TURNSTILE_SITE_KEY == '' }}
+        run: |
+          echo "::notice title=Turnstile is off::VITE_TURNSTILE_SITE_KEY is not set, so the form has no Cloudflare check. Sign-ups only work if the Apps Script property TURNSTILE_MODE is 'off'. See docs/SPAM_PROTECTION.md."
 
       - name: Type-check and build
         run: npm run build

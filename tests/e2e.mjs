@@ -36,6 +36,11 @@ const APP_PORT = 4319;
 const MOCK_PORT = 8787;
 const APP_ORIGIN = `http://localhost:${APP_PORT}`;
 const APP_URL = `${APP_ORIGIN}${BASE}`;
+// A second build with no Turnstile site key, for the "Cloudflare switched off" scenario.
+const DIST_NOCAP = path.join(ARTIFACTS, 'dist-no-turnstile');
+const NOCAP_APP_PORT = 4320;
+const NOCAP_MOCK_PORT = 8788;
+const NOCAP_URL = `http://localhost:${NOCAP_APP_PORT}${BASE}`;
 const STORAGE_KEY = 'socialvert-cc:workspace';
 const SECRET_CAPTION = 'SECRET-CAPTION-7Q2X never leaves the browser';
 
@@ -71,17 +76,17 @@ const TODAY = toKey(new Date());
 /** A different day guaranteed to be in the same month as today. */
 const OTHER_DAY = Number(TODAY.slice(8)) < 15 ? addDays(TODAY, 3) : addDays(TODAY, -3);
 
-function build() {
+function build(outDir = DIST, mockPort = MOCK_PORT, siteKey = '1x00000000000000000000AA') {
   mkdirSync(ARTIFACTS, { recursive: true });
   const vite = path.join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
-  const child = spawnSync(process.execPath, [vite, 'build', '--outDir', DIST, '--emptyOutDir'], {
+  const child = spawnSync(process.execPath, [vite, 'build', '--outDir', outDir, '--emptyOutDir'], {
     cwd: ROOT,
     encoding: 'utf8',
     env: {
       ...process.env,
       VITE_BASE_PATH: BASE,
-      VITE_APPS_SCRIPT_URL: `http://localhost:${MOCK_PORT}/exec`,
-      VITE_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+      VITE_APPS_SCRIPT_URL: `http://localhost:${mockPort}/exec`,
+      VITE_TURNSTILE_SITE_KEY: siteKey,
     },
   });
   if (child.status !== 0) throw new Error(`Build failed:\n${child.stdout}\n${child.stderr}`);
@@ -96,24 +101,24 @@ const TYPES = {
 };
 
 /** Static files only, under the Pages base path. Unknown paths are a plain 404. */
-function startStaticServer() {
+function startStaticServer(dist = DIST, port = APP_PORT) {
   const server = http.createServer((req, res) => {
-    const url = new URL(req.url, APP_ORIGIN);
+    const url = new URL(req.url, `http://localhost:${port}`);
     if (!url.pathname.startsWith(BASE)) {
       res.writeHead(404).end('Not found');
       return;
     }
     let relative = decodeURIComponent(url.pathname.slice(BASE.length)) || 'index.html';
     if (relative.endsWith('/')) relative += 'index.html';
-    const file = path.join(DIST, relative);
-    if (!file.startsWith(DIST) || !existsSync(file) || !statSync(file).isFile()) {
+    const file = path.join(dist, relative);
+    if (!file.startsWith(dist) || !existsSync(file) || !statSync(file).isFile()) {
       res.writeHead(404).end('Not found');
       return;
     }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
     createReadStream(file).pipe(res);
   });
-  return new Promise((resolve) => server.listen(APP_PORT, '127.0.0.1', () => resolve(server)));
+  return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve(server)));
 }
 
 async function launch() {
@@ -907,6 +912,68 @@ try {
   await check('no JavaScript errors (visitor D)', async () => {
     equal(d.problems, [], 'browser problems');
   });
+
+  /* ============== Visitors E and F: site built without Turnstile ============== */
+  console.log('\nVisitors E and F, site built with no Turnstile site key');
+  build(DIST_NOCAP, NOCAP_MOCK_PORT, '');
+  const noCapServer = await startStaticServer(DIST_NOCAP, NOCAP_APP_PORT);
+  const noCapMock = await startMockEndpoint({
+    port: NOCAP_MOCK_PORT,
+    secret: '',
+    properties: { TURNSTILE_MODE: 'off' },
+  });
+  try {
+    const e = await newVisitor(browser, { viewport: { width: 1366, height: 850 } });
+
+    await check('no site key: the form is open, with no Cloudflare widget or wording', async () => {
+      await e.page.goto(NOCAP_URL, { waitUntil: 'load' });
+      await e.page.locator('h1', { hasText: "Let's Build Your Content Calendar." }).waitFor();
+      equal(await e.page.locator('[data-testid="turnstile"]').count(), 0, 'Turnstile widget count');
+      equal(await e.page.getByText(/switched on yet/i).count(), 0, '"not switched on" notice count');
+      equal(await e.page.getByText(/Cloudflare/i).count(), 0, 'mentions of Cloudflare on the form');
+      expect(!(await e.page.locator('form button[type="submit"]').isDisabled()), 'submit button is disabled');
+      await shot(e.page, 'noturnstile-01-onboarding');
+    });
+
+    await check('no site key + endpoint in "off" mode: sign-up works and writes one lead', async () => {
+      await fillOnboarding(e.page, { fullName: 'Sam Okafor', email: 'sam@example.net', brandName: 'Okafor Media', platform: 'youtube', handle: '@okaformedia' });
+      await e.page.check('#ob-consent');
+      await submitOnboarding(e.page);
+      await e.page.locator('h1', { hasText: 'Welcome, Sam' }).waitFor({ timeout: 20_000 });
+      const rows = noCapMock.gas.rows();
+      equal(rows.length, 2, 'rows in the sheet (header + 1 lead)');
+      equal(rows[1].slice(1), ['Sam Okafor', 'sam@example.net', 'Okafor Media', 'YouTube', "'@okaformedia", '', 'Consented', 'Accepted'], 'lead row');
+      const sent = JSON.parse(noCapMock.requests.at(-1).body);
+      expect(!('turnstileToken' in sent), 'a turnstileToken was sent');
+    });
+
+    await check('no site key: the browser never contacts Cloudflare', async () => {
+      const hosts = [...new Set(e.requests.map((r) => new URL(r.url).host))].sort();
+      equal(hosts, [`localhost:${NOCAP_APP_PORT}`, `localhost:${NOCAP_MOCK_PORT}`], 'hosts contacted');
+    });
+
+    await check('no site key, but the endpoint still requires Turnstile: sign-up is refused, nothing written', async () => {
+      noCapMock.gas.state.properties.TURNSTILE_MODE = '';
+      noCapMock.gas.state.properties.TURNSTILE_SECRET = TURNSTILE_TEST_SECRET_PASS;
+      const f = await newVisitor(browser, { viewport: { width: 1366, height: 850 } });
+      await f.page.goto(NOCAP_URL, { waitUntil: 'load' });
+      await fillOnboarding(f.page, { fullName: 'Rosa Diaz', email: 'rosa@example.net', brandName: 'Diaz Co', platform: 'instagram', handle: '@diazco' });
+      await f.page.check('#ob-consent');
+      await submitOnboarding(f.page);
+      await f.page.locator('form [role="alert"]', { hasText: "couldn't be accepted" }).waitFor({ timeout: 20_000 });
+      equal(noCapMock.gas.rows().length, 2, 'rows in the sheet');
+      expect((await stored(f.page)) === null, 'a workspace was created without a lead');
+      equal(f.problems, [], 'browser problems');
+      await f.context.close();
+    });
+
+    await check('no JavaScript errors (visitor E)', async () => {
+      equal(e.problems, [], 'browser problems');
+    });
+  } finally {
+    await noCapMock.close();
+    await new Promise((done) => noCapServer.close(done));
+  }
 } finally {
   await browser.close();
   await mock.close();

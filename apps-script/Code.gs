@@ -9,8 +9,11 @@
  * SETUP (full walkthrough in docs/GOOGLE_SHEETS_SETUP.md)
  *   1. Create a Google Sheet, then Extensions > Apps Script, paste this file.
  *   2. Project Settings > Script Properties > add:
- *        TURNSTILE_SECRET     (required)  Cloudflare Turnstile secret key
+ *        TURNSTILE_SECRET     (required unless TURNSTILE_MODE is "off")
+ *                             Cloudflare Turnstile secret key
  *        ALLOWED_HOSTNAMES    (recommended) e.g. "socialvert.github.io"
+ *        TURNSTILE_MODE       (optional)  "off" accepts sign-ups WITHOUT the
+ *                             Cloudflare check. Weaker; see SPAM_PROTECTION.md
  *        DAILY_LIMIT          (optional)  accepted leads per day, default 500
  *        SHEET_ID             (optional)  only for a standalone script
  *   3. Deploy > New deployment > Web app > Execute as "Me",
@@ -141,17 +144,22 @@ function handleSubmission_(e) {
   if (acceptedToday_(settings, today) >= dailyLimit) return fail_('daily_limit');
 
   // 8. Turnstile, verified server-side. Fails closed if the secret is missing.
-  var secret = settings.TURNSTILE_SECRET;
-  if (!secret) {
-    console.error('TURNSTILE_SECRET is not set in Script Properties. Rejecting all submissions.');
-    return fail_('server_misconfigured');
-  }
-  if (!allowWithinWindow_('ver', 60, CONFIG.MAX_VERIFICATIONS_PER_MINUTE)) return fail_('rate_limited');
-  if (!allowWithinWindow_('verday:' + today, 21600, CONFIG.MAX_VERIFICATIONS_PER_DAY)) {
-    return fail_('rate_limited');
-  }
-  if (!verifyTurnstile_(secret, lead.token, settings.ALLOWED_HOSTNAMES)) {
-    return fail_('captcha_failed');
+  //    The only way to skip it is for the owner to set TURNSTILE_MODE to
+  //    "off" in Script Properties; nothing a visitor sends can turn it off.
+  if (!turnstileOff_(settings)) {
+    var secret = settings.TURNSTILE_SECRET;
+    if (!secret) {
+      console.error('TURNSTILE_SECRET is not set in Script Properties. Rejecting all submissions.');
+      return fail_('server_misconfigured');
+    }
+    if (!lead.token) return fail_('invalid');
+    if (!allowWithinWindow_('ver', 60, CONFIG.MAX_VERIFICATIONS_PER_MINUTE)) return fail_('rate_limited');
+    if (!allowWithinWindow_('verday:' + today, 21600, CONFIG.MAX_VERIFICATIONS_PER_DAY)) {
+      return fail_('rate_limited');
+    }
+    if (!verifyTurnstile_(secret, lead.token, settings.ALLOWED_HOSTNAMES)) {
+      return fail_('captcha_failed');
+    }
   }
 
   // 9. Write. The lock makes "check for duplicate, then append" atomic.
@@ -209,7 +217,9 @@ function validateLead_(data) {
   var email = text_(data.email, 6, 254);
   var brandName = text_(data.brandName, 2, 100);
   var handle = text_(data.handle, 1, 60);
-  var token = text_(data.turnstileToken, 1, 2048);
+  // The token may be absent (the site can run without the Turnstile widget);
+  // whether one is required is decided later, from Script Properties.
+  var token = data.turnstileToken === undefined ? '' : text_(data.turnstileToken, 1, 2048);
   if (fullName === null || email === null || brandName === null || handle === null || token === null) {
     return null;
   }
@@ -268,6 +278,11 @@ function cell_(value) {
 }
 
 /* ------------------------------------------------------------------ Turnstile */
+
+/** True only when the owner has set the Script Property TURNSTILE_MODE to "off". */
+function turnstileOff_(settings) {
+  return String(settings.TURNSTILE_MODE || '').trim().toLowerCase() === 'off';
+}
 
 function verifyTurnstile_(secret, token, allowedHostnames) {
   var response;
@@ -402,9 +417,15 @@ function setup() {
   var props = PropertiesService.getScriptProperties();
   var sheet = getLeadSheet_(props.getProperty('SHEET_ID'));
   var problems = [];
-  if (!props.getProperty('TURNSTILE_SECRET')) problems.push('TURNSTILE_SECRET is missing.');
-  if (!props.getProperty('ALLOWED_HOSTNAMES')) {
-    problems.push('ALLOWED_HOSTNAMES is not set (recommended, e.g. socialvert.github.io).');
+  if (turnstileOff_(props.getProperties())) {
+    console.log('TURNSTILE_MODE is "off": sign-ups are accepted WITHOUT the Cloudflare check.');
+  } else {
+    if (!props.getProperty('TURNSTILE_SECRET')) {
+      problems.push('TURNSTILE_SECRET is missing (or set TURNSTILE_MODE to "off" to run without Cloudflare).');
+    }
+    if (!props.getProperty('ALLOWED_HOSTNAMES')) {
+      problems.push('ALLOWED_HOSTNAMES is not set (recommended, e.g. socialvert.github.io).');
+    }
   }
   // Touch UrlFetchApp so the "connect to an external service" permission is granted now.
   UrlFetchApp.fetch(CONFIG.TURNSTILE_VERIFY_URL, { method: 'post', payload: {}, muteHttpExceptions: true });

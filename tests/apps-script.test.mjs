@@ -131,6 +131,43 @@ test('with no TURNSTILE_SECRET configured the endpoint fails closed', () => {
   assert.equal(gas.rows().length, 0);
 });
 
+test('TURNSTILE_MODE "off" accepts a lead with no token and never calls Cloudflare', () => {
+  const gas = env({ properties: { TURNSTILE_MODE: 'off', TURNSTILE_SECRET: '' } });
+  const { turnstileToken, ...withoutToken } = lead();
+  assert.deepEqual(gas.post(withoutToken), { ok: true });
+  assert.equal(gas.rows().length, 2);
+  assert.equal(gas.state.fetchCalls.length, 0);
+});
+
+test('TURNSTILE_MODE "off" keeps every other check: validation, honeypot, duplicates, cooldown, daily limit', () => {
+  const gas = env({ properties: { TURNSTILE_MODE: ' OFF ', DAILY_LIMIT: '2' } });
+  const { turnstileToken, ...base } = lead();
+  assert.equal(gas.post({ ...base, consent: false }).code, 'invalid');
+  assert.equal(gas.post({ ...base, entries: [] }).code, 'invalid');
+  assert.deepEqual(gas.post({ ...base, website: 'http://spam.example' }), { ok: true });
+  assert.equal(gas.rows().length, 0);
+  assert.deepEqual(gas.post(base), { ok: true });
+  assert.equal(gas.post(base).code, 'cooldown');
+  gas.clock.now += 61_000;
+  assert.deepEqual(gas.post(base), { ok: true });
+  assert.equal(gas.rows().length, 2);
+  assert.deepEqual(gas.post({ ...base, email: 'second@example.com' }), { ok: true });
+  assert.equal(gas.post({ ...base, email: 'third@example.com' }).code, 'daily_limit');
+  assert.equal(gas.rows().length, 3);
+  assert.equal(gas.state.fetchCalls.length, 0);
+});
+
+test('only the exact value "off" disables Turnstile; a visitor cannot switch it off', () => {
+  for (const mode of ['', 'false', 'disabled', '0', 'offf']) {
+    const gas = env({ properties: { TURNSTILE_MODE: mode } });
+    const { turnstileToken, ...withoutToken } = lead();
+    assert.equal(gas.post(withoutToken).code, 'invalid', `mode "${mode}"`);
+    assert.equal(gas.post({ ...withoutToken, TURNSTILE_MODE: 'off' }).code, 'invalid');
+    assert.equal(gas.post(lead({ turnstileToken: 'forged' })).code, 'captcha_failed');
+    assert.equal(gas.rows().length, 0);
+  }
+});
+
 test('a Cloudflare outage (HTTP 500 or thrown error) rejects the submission', () => {
   const down = env({ fetch: () => ({ status: 500, body: 'oops' }) });
   assert.deepEqual(down.post(lead()), { ok: false, code: 'captcha_failed' });

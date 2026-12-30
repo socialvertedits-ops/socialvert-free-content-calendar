@@ -40,14 +40,15 @@ Script Properties are private settings stored with the script. This is where the
 
 | Property | Required | Value |
 | --- | --- | --- |
-| `TURNSTILE_SECRET` | Yes | The Turnstile **secret** key from Cloudflare (see [SPAM_PROTECTION.md](SPAM_PROTECTION.md)) |
+| `TURNSTILE_SECRET` | Yes, unless `TURNSTILE_MODE` is `off` | The Turnstile **secret** key from Cloudflare (see [SPAM_PROTECTION.md](SPAM_PROTECTION.md)) |
+| `TURNSTILE_MODE` | No | Set to `off` to accept sign-ups **without** the Cloudflare check. Weaker protection; see [SPAM_PROTECTION.md](SPAM_PROTECTION.md#running-without-cloudflare-turnstile). |
 | `ALLOWED_HOSTNAMES` | Recommended | The site's hostname, for example `socialvert.github.io`. Several are separated with commas. |
 | `DAILY_LIMIT` | No | Maximum new leads accepted per day. Default `500`. |
 | `SHEET_ID` | No | Only if the script is *not* bound to the sheet. The long ID from the sheet's URL. |
 
 3. Click **Save script properties**.
 
-If `TURNSTILE_SECRET` is missing, the script refuses every submission. That is deliberate: it never accepts leads without the spam check.
+If `TURNSTILE_SECRET` is missing and `TURNSTILE_MODE` is not `off`, the script refuses every submission. That is deliberate: it never accepts leads without the spam check.
 
 `ALLOWED_HOSTNAMES` makes the script reject Turnstile tokens that were solved on a different website. Leave it unset while testing with Cloudflare's test keys, because test tokens report the hostname `example.com`.
 

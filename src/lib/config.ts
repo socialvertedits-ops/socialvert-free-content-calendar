@@ -17,11 +17,16 @@ function isHttpUrl(value: string): boolean {
   }
 }
 
-/** True when the lead endpoint and the Turnstile site key are both set. */
+/** True when the lead endpoint is set. */
 export const leadCaptureConfigured =
-  isHttpUrl(config.appsScriptUrl) &&
-  !config.appsScriptUrl.includes('REPLACE_WITH') &&
-  config.turnstileSiteKey.length > 0;
+  isHttpUrl(config.appsScriptUrl) && !config.appsScriptUrl.includes('REPLACE_WITH');
+
+/**
+ * True when a Turnstile site key is set. Without one the form shows no
+ * Cloudflare widget and sends no token; the endpoint then only accepts
+ * sign-ups if its owner has set TURNSTILE_MODE to "off".
+ */
+export const turnstileEnabled = config.turnstileSiteKey.length > 0;
 
 /**
  * Local development without a backend: `npm run dev` with no .env.local lets

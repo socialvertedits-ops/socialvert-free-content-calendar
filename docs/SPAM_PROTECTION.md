@@ -142,3 +142,16 @@ No redeploy is needed on either side: the script reads the property on each requ
 - `npm run test:e2e` drives a real browser against the built site and a local stand-in for the endpoint that runs the same `Code.gs` and calls Cloudflare's **real** verification API with the test keys.
 
 Neither test touches a real Google Sheet or a real Apps Script deployment. Those are checked by hand after deployment: see step 4 of [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## Running without Cloudflare Turnstile
+
+The Cloudflare check can be switched off, for example to launch before a Cloudflare account exists.
+
+- **In Apps Script:** add the Script Property `TURNSTILE_MODE` with the value `off`. `TURNSTILE_SECRET` and `ALLOWED_HOSTNAMES` are then not needed.
+- **On the website:** leave the repository variable `VITE_TURNSTILE_SITE_KEY` unset. The form then shows no widget and sends no token.
+
+Only the script's owner can switch it off; nothing a visitor sends changes it. If the website has no site key but the script still requires Turnstile, every sign-up is refused.
+
+What still protects the sheet in this mode: the payload size limit, the unknown-field check, field validation, the honeypot, duplicate-email detection, the per-email cooldown, the 60 requests per minute limit and the daily limit.
+
+What is lost: nothing checks that a real browser filled in the form. A script can post made-up but valid-looking sign-ups straight to the endpoint until the daily limit is reached (500 by default). Consider a lower `DAILY_LIMIT` while Turnstile is off, and switch Turnstile on before promoting the site widely. To switch it on, delete `TURNSTILE_MODE`, add `TURNSTILE_SECRET` and `ALLOWED_HOSTNAMES`, set `VITE_TURNSTILE_SITE_KEY` and redeploy the site.

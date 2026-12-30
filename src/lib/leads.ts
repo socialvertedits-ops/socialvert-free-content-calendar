@@ -19,7 +19,8 @@ export interface LeadPayload {
   consent: true;
   /** Honeypot. Real visitors never see or fill this field. */
   website: string;
-  turnstileToken: string;
+  /** Left out when the site runs without the Turnstile widget. */
+  turnstileToken?: string;
   v: 1;
 }
 

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CalendarCheck, CircleAlert, HardDrive, Lock, Sparkles } from 'lucide-react';
+import { ArrowRight, CircleAlert } from 'lucide-react';
 import { Logo, StorageBanner } from '../components/Layout';
 import { Turnstile, type TurnstileHandle } from '../components/Turnstile';
 import { Button, Field, PlatformDot, cx } from '../components/ui';
 import { LIMITS, PLATFORMS } from '../constants';
-import { config, devSkipLeadCapture, leadCaptureConfigured } from '../lib/config';
+import { config, devSkipLeadCapture, leadCaptureConfigured, turnstileEnabled } from '../lib/config';
 import { submitLead } from '../lib/leads';
 import { navigate } from '../lib/router';
 import {
@@ -140,7 +140,7 @@ export function Onboarding() {
       setSubmitError('Sign-up is not available yet. Please try again later.');
       return;
     }
-    if (!token) {
+    if (turnstileEnabled && !token) {
       setSubmitError('Please complete the spam check above, then continue.');
       return;
     }
@@ -158,7 +158,7 @@ export function Onboarding() {
       secondaryPlatforms: cleaned.secondaryPlatforms.filter((p) => p !== primary),
       consent: true,
       website: honeypot,
-      turnstileToken: token,
+      ...(turnstileEnabled && token ? { turnstileToken: token } : {}),
       v: 1,
     });
     inFlight.current = false;
@@ -195,7 +195,6 @@ export function Onboarding() {
         </div>
         <div className="relative mt-8 max-w-lg lg:mt-0">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-white/20">
-            <Sparkles className="size-3.5" aria-hidden />
             Free, no account needed
           </span>
           <h1 className="mt-4 text-[32px] leading-[1.1] font-extrabold text-white md:text-5xl md:leading-[1.05]">
@@ -208,29 +207,21 @@ export function Onboarding() {
           <ul className="mt-8 hidden space-y-4 lg:block">
             {[
               {
-                icon: CalendarCheck,
                 title: 'Month, week and list views',
                 text: 'Drag posts to reschedule them. Filter by platform or status.',
               },
               {
-                icon: HardDrive,
                 title: 'Your calendar stays on your device',
                 text: 'Entries are saved in this browser. SocialVert never receives them.',
               },
               {
-                icon: Lock,
                 title: 'No passwords, ever',
                 text: 'We never ask for your social media logins.',
               },
             ].map((item) => (
-              <li key={item.title} className="flex gap-3.5">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/12 ring-1 ring-white/20">
-                  <item.icon className="size-5" aria-hidden />
-                </span>
-                <span>
-                  <span className="block text-[15px] font-semibold">{item.title}</span>
-                  <span className="block text-sm text-white/70">{item.text}</span>
-                </span>
+              <li key={item.title} className="border-l-2 border-white/30 pl-4">
+                <span className="block text-[15px] font-semibold">{item.title}</span>
+                <span className="block text-sm text-white/70">{item.text}</span>
               </li>
             ))}
           </ul>
@@ -409,7 +400,6 @@ export function Onboarding() {
 
               <div className="rounded-2xl border border-brand-100 bg-brand-50/60 p-4">
                 <p className="flex items-center gap-2 text-[13px] font-bold text-brand-900">
-                  <Lock className="size-4" aria-hidden />
                   Privacy notice
                 </p>
                 <p className="mt-2 text-[13px] leading-relaxed text-ink-700" data-testid="privacy-notice">
@@ -445,7 +435,7 @@ export function Onboarding() {
                 )}
               </div>
 
-              {leadCaptureConfigured && (
+              {leadCaptureConfigured && turnstileEnabled && (
                 <Turnstile ref={turnstile} siteKey={config.turnstileSiteKey} onToken={setToken} />
               )}
 
@@ -484,7 +474,8 @@ export function Onboarding() {
             </form>
           </div>
           <p className="mt-5 text-center text-xs text-ink-500">
-            Spam protection by Cloudflare Turnstile. Free to use, no account or password required.
+            {turnstileEnabled ? 'Spam protection by Cloudflare Turnstile. ' : ''}Free to use, no account or
+            password required.
           </p>
         </div>
       </section>
